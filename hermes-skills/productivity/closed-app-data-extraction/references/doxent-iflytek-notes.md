@@ -148,6 +148,36 @@ For zero-touch, a Hermes cron job runs a gatekeeper every 30 min.
 - Obsidian must be open for obsidian-git to push every 5 min; if it is closed the notes still land on disk
   and push on next launch. Human edits here are write-only to the vault — the app itself stays read-only.
 
+## Open-note write API (file/create) — measured contract
+
+`doxent-cli` (the official 讯飞 Core CLI, binary at `~/.local/bin/doxent-cli`, listens 46589 for
+`/open-model-note/*`, 46588 for the GUI core) exposes create/rename/move/delete — **no update-body**.
+So a note can be *added*, never *edited in place*.
+
+```python
+POST /open-model-note/folder/create  {"name":"招聘与岗位JD"}          -> data.tempId (use as parentId)
+POST /open-model-note/file/create    {"name":.., "parentId":<tempId>, "markdown":<text>} -> data.id
+GET  /open-model-note/file/content?id=<id>                             -> data.content
+POST /open-model-note/file/delete    {"id":<id>}                      -> data:true
+GET  /open-model-note/list?parentId=<folderId>                         -> exactly the children
+```
+
+Gotchas that cost real probes:
+
+- **`markdown` is the only body field that works.** `content` / `html` / `contentText` / `text` / `body`
+  all return `code:200` and create the note **empty** (`type:"10"`, `content:""`) — a silent no-op that looks
+  like success. Verify by reading `file/content?id=` back and grepping a known phrase before reporting done.
+- **`parentId` is the folder param.** `folderId` is ignored → the note silently lands in the root.
+  A bogus `parentId` fails loudly with `缺少/文件夹不存在`, which is how you learn the right key cheaply.
+- **Delete needs the server id, not the create-time `local…` temp id.** Deleting the local id returns
+  `删除成功` while the server copy survives (it keeps showing in `/list` and `/search`). After every cleanup,
+  re-list and assert the junk is gone.
+- **Probing writes junk.** A failed/partial probe leaves real notes named `probe*` in the user's notebook —
+  script the cleanup in the same run, and prefer one probe that reads the validation message (e.g. `{}` →
+  `缺少参数name`) over five speculative creates.
+- New notes reach the container `db.json` with a lag, so the vault exporter reports `本次导出 0 条` right
+  after a successful create; that is sync delay, not failure — confirm via `/list?parentId=` instead.
+
 ## Downstream mining (纪要 → 素材)
 
 The exported `.md` is section-marked, so the analysis-ready part is cheap to pull: slice

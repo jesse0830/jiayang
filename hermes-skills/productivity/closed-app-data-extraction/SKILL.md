@@ -113,11 +113,22 @@ loopback core* is the second local route (step 7) — still no cloud, still no c
   one variant with real speaker names, one with anonymous `说话人1`): identical sentence counts, different
   md5. A hash comparison misses it and the note ships the same transcript twice. Group candidates by
   segment count, keep the richest variant (real names > anonymous, then longest), and name what was dropped.
+- **Correcting text inside the app is a different capability from reading it.** Check the app's own
+  capability list before promising a fix-up (`curl .../open-model-note/health` → `data.capabilityDetails[]`
+  for Doxent): with no update-body endpoint, "纠正错别字" must be delivered as **new corrected copies**,
+  and you say so up front instead of discovering it after the work is done. Procedure + the three
+  write-back options: `references/transcript-correction-workflow.md`.
+- **A homophone is not an identity.** Before any bulk replace of an ASR name variant, print ±25 chars around
+  *every* hit and read them — the same sound is often a customer/project name (`西航` = a client, not the
+  person `齐航`) or a different real person (`曹小刚` vs `曹晓`). Bulk-replacing on phonetics alone silently
+  corrupts business content across the corpus.
 - **A stray shell probe can trip the approval gate** (curl/grep loops against unfamiliar endpoints). Keep
   probes minimal, single-purpose and read-only; if one is refused, stop and report — do not rephrase it.
 
 ## References
 
+- `references/transcript-correction-workflow.md` — 纠正 ASR 转写稿的错别字/人名归一：BASE+FAM 双计数审计、
+  逐处上下文核验、校订版 + 清单交付、以及"没有改正文接口"时的三种写回方式。
 - `references/doxent-iflytek-notes.md` — 科大讯飞「读写笔记」(com.iflytek.Doxent) case: container layout,
   what each file yields, the loopback core service and its HMAC request-signing scheme, exporter version
   rules (content classes, dedupe, empty-body and cross-link handling), cloud-API findings, vault output layout.

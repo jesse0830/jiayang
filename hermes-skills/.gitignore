@@ -12,3 +12,7 @@
 .DS_Store
 __pycache__/
 *.pyc
+
+# doxent 技能的本地缓存（笔记索引/目录索引，含 noteId、userId，非内容）
+productivity/doxent/db.json
+productivity/doxent/book_dir_db.json
