@@ -159,7 +159,7 @@ for item in resp.data.items:
 
 ### 6. Reading Spreadsheets via Sheets API
 
-When you need to read data from a Feishu **spreadsheet** (not docx document), use the sheets/v3 API. The docx API returns blocks, but sheets require a completely different endpoint.
+**⚠️ 先别信"没权限"的结论（2026-11 实测）**：用户贴的飞书表格链接，网页正文/附件抓取常显示 `No permission to view this sheet` + `0 / 0` + `Hello World`（未登录态的渲染占位），**这不等于应用读不到**。同一个 token 用 `tenant_access_token` + `sheets/v2/.../values/{sheet_id}!A1:V200` 直接返回 `code:0 success` 和完整数据。所以遇到这类链接：先花 10 秒跑一次 token + `sheets/query` + `values`，再谈"无权限"或让用户导出。另外用户口述的页签名（如"AE 评估"）可能和实际 tab 标题（如"工作量估算标准"）不同，用 `sheets/query` 把全部 tab 列出来核对。 The docx API returns blocks, but sheets require a completely different endpoint.
 
 #### Prerequisites
 
@@ -222,6 +222,8 @@ else:
 **⚠️ Important: Use sheets/v2 for cell reading, not sheets/v3**
 
 The v3 SDK's `sheets.v3.spreadsheet_sheet` endpoints are designed for **spreadsheet structure** (sheet properties, protected ranges, conditional formats), not for direct cell value reading. For getting "what's in the cells", use the v2 REST API endpoint directly via `requests.get()`. The v2 endpoint returns a clean 2D array of values.
+
+**取文本而非富文本对象**：range 后加 `?valueRenderOption=ToString&dateTimeRenderOption=FormattedString`，否则单元格回的是 `{"type":"text","text":"..."}` 字典而非字符串；解析时统一 `c.get("text") if isinstance(c,dict) else str(c)`。整表读取先用一个较大的范围（如 `A1:V200`），再用"非空行号"核对是否有漏行（本次 200 行范围只回 10 行有数据，即全表就 10 行 —— 这个核对不能省，否则会误以为还有 190 行没读到）。
 
 #### Step 3: Read specific range by coordinates
 

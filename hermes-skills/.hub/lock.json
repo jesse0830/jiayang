@@ -459,6 +459,87 @@
       },
       "installed_at": "2026-08-31T11:52:28.646593+00:00",
       "updated_at": "2026-08-31T11:52:28.646593+00:00"
+    },
+    "opencode": {
+      "source": "official",
+      "identifier": "official/autonomous-ai-agents/opencode",
+      "trust_level": "builtin",
+      "scan_verdict": "backfilled",
+      "content_hash": "sha256:c0273d8266b0cdb9",
+      "install_path": "autonomous-ai-agents/opencode",
+      "files": [
+        "SKILL.md"
+      ],
+      "metadata": {
+        "backfilled_from": "optional-skills"
+      },
+      "installed_at": "2026-11-19T06:10:35.946237+00:00",
+      "updated_at": "2026-11-19T06:10:35.946237+00:00"
+    },
+    "design-md": {
+      "source": "official",
+      "identifier": "official/creative/design-md",
+      "trust_level": "builtin",
+      "scan_verdict": "backfilled",
+      "content_hash": "sha256:4a0a7a757630dc24",
+      "install_path": "creative/design-md",
+      "files": [
+        "SKILL.md",
+        "templates/starter.md"
+      ],
+      "metadata": {
+        "backfilled_from": "optional-skills"
+      },
+      "installed_at": "2026-11-19T06:10:35.970769+00:00",
+      "updated_at": "2026-11-19T06:10:35.970769+00:00"
+    },
+    "gif-search": {
+      "source": "official",
+      "identifier": "official/media/gif-search",
+      "trust_level": "builtin",
+      "scan_verdict": "backfilled",
+      "content_hash": "sha256:c52e93aa81099829",
+      "install_path": "media/gif-search",
+      "files": [
+        "SKILL.md"
+      ],
+      "metadata": {
+        "backfilled_from": "optional-skills"
+      },
+      "installed_at": "2026-11-19T06:10:35.975603+00:00",
+      "updated_at": "2026-11-19T06:10:35.975603+00:00"
+    },
+    "songsee": {
+      "source": "official",
+      "identifier": "official/media/songsee",
+      "trust_level": "builtin",
+      "scan_verdict": "backfilled",
+      "content_hash": "sha256:2cb6f1b3d64e8141",
+      "install_path": "media/songsee",
+      "files": [
+        "SKILL.md"
+      ],
+      "metadata": {
+        "backfilled_from": "optional-skills"
+      },
+      "installed_at": "2026-11-19T06:10:35.975984+00:00",
+      "updated_at": "2026-11-19T06:10:35.975984+00:00"
+    },
+    "python-debugpy": {
+      "source": "official",
+      "identifier": "official/software-development/python-debugpy",
+      "trust_level": "builtin",
+      "scan_verdict": "backfilled",
+      "content_hash": "sha256:1e283d7ac51a1d8a",
+      "install_path": "software-development/python-debugpy",
+      "files": [
+        "SKILL.md"
+      ],
+      "metadata": {
+        "backfilled_from": "optional-skills"
+      },
+      "installed_at": "2026-11-19T06:10:36.024445+00:00",
+      "updated_at": "2026-11-19T06:10:36.024445+00:00"
     }
   }
 }

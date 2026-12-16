@@ -36,6 +36,12 @@ fields, and package health checks. It does not render documents itself
   one, a block still carries an old chapter number, heading depth disagrees with the shown
   number, or body text has leftover hand-typed prefixes. Workflow and verification gates:
   `references/heading-numbering-repair.md`.
+- An existing laid-out document must gain a chapter or section **in the middle** without
+  reflowing the rest (renumber downstream headings, keep fonts/spacing identical, add a
+  table): `references/inplace-chapter-insert.md`.
+- The user hand-edited an earlier version of a document you generated and asks to fold a newer
+  version into it ("把 2.0 融进 1.0"): `references/version-merge-into-hand-edited.md` — the base
+  is the user's own file, and the gate is a two-way content-sequence diff.
 - Not for: `.doc` (legacy), `.odt`, or WYSIWYG layout work.
 
 ## Prerequisites
@@ -87,6 +93,7 @@ python scripts/docx_validate.py out.docx
 | Add comment anchored to text | `docx_comments.py add f.docx --target "phrase" --text "note" --author You` |
 | Delete comment by id | `docx_comments.py delete f.docx --id 0` |
 | Health-check the package | `docx_validate.py f.docx` (exit 1 on errors) |
+| Chinese official doc layout (fonts, fixed tables) | `references/cjk-layout-and-tables.md` |
 
 ## Procedure
 
@@ -184,10 +191,33 @@ review; do not describe it as one.
   `numbering.xml` (`w:num` → `abstractNumId` → `w:lvl/w:start`, plus
   `w:lvlOverride/w:startOverride`) before touching anything — see
   `references/heading-numbering-repair.md` §4.
+- **Indices shift after any insertion.** `doc.paragraphs` and `doc.tables` are computed
+  properties rebuilt on each access, so an index captured before inserting a table or a batch
+  of paragraphs points at the wrong object afterwards — a row appended to `tables[1]` lands in
+  the newly inserted table. Bind table/paragraph objects before inserting, or split into two
+  runs (insert+save, reopen, locate tables by header-row text). Never index across an insert.
+- **Clone a paragraph to keep its formatting; `p.text =` discards it.** Deep-copying an
+  existing `w:p` as the template copies indent/line-spacing/run fonts; assigning `.text` builds
+  a fresh default run. Same for cells — `cell.text = ...` is why `set-cell` resets formatting.
+- **Cross-table row clones carry the wrong widths.** A `w:tr` copied from another table brings
+  its `w:tcW` values, so columns misalign; clone a row of the target table instead and refresh
+  the cell widths if `[[c.width for c in r.cells] for r in t.rows]` is not uniform.
+- **Never merge two versions by replaying a diff.** SequenceMatcher opcodes replayed as
+  delete-base + insert-new anchor every replacement at one element, so inserted chapters land after
+  the closing tables and the blocks they replaced stay put — silently, with no exception. Merge with
+  explicit text-anchored operations against a copy of the user's file, then prove it with a two-way
+  content-sequence diff (`references/version-merge-into-hand-edited.md`).
 - **Cell writes replace formatting.** `set-cell` uses `cell.text = ...`,
   which resets runs in that cell to plain formatting.
 - **Encoding.** All JSON specs/values files are read as UTF-8 explicitly;
   never rely on locale defaults when writing your own glue code.
+- **CJK runs need `w:eastAsia`.** `run.font.name` sets only `w:ascii`/`w:hAnsi`,
+  so 仿宋/黑体 silently fall back to 宋体 in Word and WPS. Set
+  `rFonts w:eastAsia` on every run and on the `Normal` style.
+- **`cell.width` alone is ignored.** Word autofits on open and recomputes
+  column widths, discarding `cell.width` — dense 6-column tables collapse. Also
+  write `w:tblLayout type="fixed"`, `w:tblW dxa`, and per-`gridCol` widths in
+  twips (1 cm = 567). Verify by reading `gridCol` back out of the saved file.
 - **Don't unzip-and-sed the XML.** Edit through the scripts (or
   python-docx); raw text substitution in `document.xml` corrupts files
   easily. Use `patch`/`write_file` only for the JSON inputs, never on the

@@ -65,3 +65,34 @@ Some shell-hook integrations require explicit allowlisting before they fire. Man
 
 To keep the model away from network or media tools entirely, open `hermes tools` and toggle per-platform. Takes effect on next session (`/reset`). See `references/configuration.md` for the toolset list.
 
+### Answering "what credentials do I have configured?" (value-safe inventory)
+
+When the user asks what keys are set, or whether two tools share the same key, the deliverable is a
+**map, not the secrets**. Hard rules:
+
+- Report **name + purpose + source file/env var name + set/empty** only. Never a value, and never a
+  partial one: no length, no prefix/suffix, no masked middle, no hash, no reversible fingerprint.
+- Never compare two secrets by printing them side by side. Compare sha256 **in memory** and emit
+  `same=True/False`.
+- Never let a value *or its length* reach a scratch file, summary, or log. A script that prints
+  `len=32` has leaked just as surely as one that prints the tail, and the file outlives the turn.
+
+Run `scripts/secret_audit.py` (this skill) instead of writing one-off probes — three passes were
+spent here re-deriving the same scan. It reports names / line numbers / set-state for `~/.hermes/.env`,
+secret-looking `config.yaml` keys, and `auth.json` credential pools, and `--same <ENV_NAME>` prints
+identity booleans against the process env, macOS `launchctl getenv`, and literal assignments in shell
+rc files and tool configs:
+
+```bash
+python3 ~/.hermes/skills/autonomous-ai-agents/hermes-agent/scripts/secret_audit.py --same DEEPSEEK_API_KEY
+```
+
+Three things that keep tripping the answer up:
+
+- **Empty `api_key` in `config.yaml` is normal, not a misconfiguration** — aux features sitting at
+  `provider: auto` inherit the main model's credential. Say "inherited", not "missing".
+- **`source=manual` in `auth.json`** means the value lives in the credential pool, not in `.env`.
+  Report it as configured, with its location — not as unset.
+- **`.env` is plaintext on disk.** Whenever a key is reported, add the rotation note: `security.redact_secrets`
+  protects tool output and logs, not the file itself.
+

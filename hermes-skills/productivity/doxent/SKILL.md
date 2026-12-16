@@ -19,6 +19,13 @@ author: 讯飞读写
 这个 skill 是 Doxent / 读写笔记真实数据操作的统一入口。
 当用户目标涉及真实笔记、Office 中心文档、书架文件、日程或任务时，先命中 `doxent`，再按意图路由到具体模块。
 
+## 术语口径（强制）
+
+- 用户说“读写笔记”“读写笔记 app”“办公本”时，指的都是 **Doxent App 本体**，必须通过 CLI 把数据写进 App；不要理解成磁盘上的某个同名目录。
+- Obsidian/本地 vault 里的 `读写笔记/` 目录只是 App 的**导出落点**。往该目录写文件**不等于**写进 App——交付前必须确认内容在 App 层可见（`search?keyword=` 能查到，或 `file/content?id=` 能回读到正文）。
+- 用户说“写到读写笔记里”却没说 App 还是目录时，按 App 处理；只有用户明确说“导出目录 / Obsidian / md 文件”才走文件层。
+- 整篇 Markdown 批量入库的流程见 `references/markdown-note-import.md`。
+
 ## 路由优先级
 
 - 只要一句话里同时出现“时间表达” + “事项/动作”，默认优先路由到 `schedule`。
@@ -78,6 +85,13 @@ author: 讯飞读写
 - 端口与健康检查：`shared/port-and-health.md`
 - 写操作与同步：`shared/write-and-sync.md`
 
+
+## 写入后取真 id（必读坑）
+
+- `folder/create` 与 `file/create` 返回的是 `local<uuid>` 临时 id（`dirId` 可能为空），**不是**服务端 id。
+- 新建文件夹后 `list?parentId=0` **不会**列出它；必须用 `search?keyword=<名字>` 才能拿到真 id。
+- 写完立刻 `POST /open-model/sync`（body `{}`），再 `list`/`search` 才看到真 id；用 `file/content?id=<真id>` 读 `data.content` 校验正文（长度 + 关键词）。
+- URL 里的中文查询参数（如 `search?keyword=核心词汇`）必须先百分号编码；脚本不会自动编码，直接传中文会 `UnicodeEncodeError: 'ascii' codec`。更稳的做法是直接 `list?parentId=<文件夹id>` 逐条比名字。
 
 ## 数据访问边界（强制）
 

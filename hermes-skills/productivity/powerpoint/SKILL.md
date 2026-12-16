@@ -49,22 +49,28 @@ python scripts/office/unpack.py presentation.pptx unpacked/
 ```python
 from pptx import Presentation
 
+def walk(shapes, out):
+    for shape in shapes:
+        if getattr(shape, "has_text_frame", False) and shape.text_frame.text.strip():
+            out.append(shape.text_frame.text)
+        if getattr(shape, "has_table", False):
+            for row in shape.table.rows:
+                out.append(" | ".join(c.text.strip().replace("\n", "/") for c in row.cells))
+        if shape.shape_type == 6:      # group — must recurse, text hides inside
+            walk(shape.shapes, out)
+
 prs = Presentation(path)
 for i, slide in enumerate(prs.slides, 1):
-    print(f"\n===== Slide {i} =====")
-    for shape in slide.shapes:
-        if shape.has_text_frame and shape.text_frame.text.strip():
-            print(shape.text_frame.text)
-        if shape.has_table:
-            for row in shape.table.rows:
-                print(" | ".join(c.text.strip().replace("\n", "/") for c in row.cells))
-        if shape.shape_type == 6:  # group — must recurse, contains text frames
-            for sub in shape.shapes:
-                if sub.has_text_frame and sub.text_frame.text.strip():
-                    print(sub.text_frame.text)
+    out = [f"\n===== Slide {i} ====="]
+    walk(slide.shapes, out)
+    if slide.has_notes_slide and slide.notes_slide.notes_text_frame.text.strip():
+        out.append("[NOTES] " + slide.notes_slide.notes_text_frame.text)
+    print("\n".join(out))
 ```
 
 Write output to a .txt file rather than printing for 50+ slide decks. If shapes are missing text, check for group shapes (shape_type == 6) and tables — those are the two places text hides.
+
+**Always extract speaker notes too.** In training/训战 decks and 作业说明 decks the grading rubric, submission rules, answer templates and "参考答案/评分标准" are routinely in the notes pane or inside a table, not on the visible slide body. Skipping `notes_slide` yields a homework brief that silently omits half the requirements. When a task hinges on one deck's rules (作业要求 / 评分表 / 提交格式), dump the notes first and grep them for 分/评分/要求/格式/提交 before drafting.
 
 ---
 

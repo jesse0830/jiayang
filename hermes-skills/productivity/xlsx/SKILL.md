@@ -138,7 +138,7 @@ Author the JSON spec with `write_file`, inspect script JSON output with
    accept `--encoding` (e.g. `utf-8-sig` for Excel-friendly BOM,
    `cp1252` for legacy Windows exports).
 
-## Converting to PDF
+## Rendering / visual check
 
 LibreOffice converts headlessly (also works for CSV export of a single
 sheet):
@@ -149,8 +149,13 @@ soffice --headless --convert-to csv report.xlsx --outdir out/  # 1st sheet only
 ```
 
 Only the first sheet lands in a CSV; for other sheets use
-`xlsx_to_csv.py --sheet NAME`. If `soffice` is missing, install
-LibreOffice or hand the file to the user unconverted.
+`xlsx_to_csv.py --sheet NAME`.
+
+**macOS without LibreOffice:** QuickLook renders .xlsx natively —
+`qlmanage -t -s 1800 -o /tmp/ql report.xlsx` for a PNG, `qlmanage -p` for a
+selectable-text HTML preview. Recipe for zooming into one region and for
+sizing rows under wrapped long text:
+`references/visual-verification-macos.md`.
 
 ## Pitfalls
 
@@ -180,6 +185,14 @@ LibreOffice or hand the file to the user unconverted.
 - **Dates are datetimes**: Excel stores dates as serial numbers;
   openpyxl returns `datetime`/`date` objects. Dumps here emit ISO
   strings.
+- **openpyxl does not auto-fit row heights.** A merged cell holding wrapped
+text keeps the template's row height and silently clips in print/preview. Set
+`Alignment(wrap_text=True, vertical="top")` on the merge's top-left cell AND a
+computed `row_dimensions[h].height`; Excel's ceiling is 409.5pt.
+- **Merging a department's assessment rows back into a master rostrum file**
+(工号 placeholders, cross-department conflicts, empty-string cells) — follow
+`references/merging-department-assessments.md`; verify with a full cell-level
+diff against the original, not just the target columns.
 - Sheet names are capped at 31 chars and reject `[ ] : * ? / \`.
 
 ## Verification
@@ -192,5 +205,7 @@ LibreOffice or hand the file to the user unconverted.
 - After `xlsx_restructure.py`: read its JSON report, then re-run
   `--formulas` and `--sheets` to confirm references and ranges landed
   where expected.
-- For a full visual check, open in LibreOffice:
-  `soffice --headless --convert-to pdf out.xlsx` and inspect the PDF.
+- For a full visual check without LibreOffice on macOS use the `qlmanage`
+  path in `references/visual-verification-macos.md`; with `soffice`, convert to
+  PDF and inspect it. Rendering verifies layout only — still read the values
+  back (`--json`) as the authoritative check.

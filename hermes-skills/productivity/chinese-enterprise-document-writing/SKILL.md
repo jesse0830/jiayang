@@ -1,20 +1,32 @@
 ---
 name: chinese-enterprise-document-writing
 description: "Write formal Chinese documents — workplace action plans, survey analysis reports, meeting minutes, improvement plans, official notices, project success case summaries, AND academic research reports (调研报告/课题报告) for university course projects. Handles tone calibration (formal vs. warm vs. academic), evidence-based structure, large-file incremental generation, and common pitfalls."
-version: 1.7.0
+version: 1.11.0
 ---
 
 # Chinese Enterprise Document Writing
+
+> **在既有正文上按领导口径改编写**（补丁式改写为何错、口径冲突怎么拆、版本就地覆盖、状态简报怎么写）：先读 `references/leadership-review-rewrite.md`。
+
+> 在既有在线文档/旧稿基础上重构（用户说「以 X 为准，按纪要优化一下」）时，先读 `references/rewriting-from-source-document.md`：定基准 → 保留章节号与表格列结构只填格 → 源文档矛盾数据照录并标【待确认】 → 文末给「原有 vs 新增」对照清单。
+
+> 改写既有方案文档（升版 / 按会议指示重构 / 覆盖回写基线）见 `references/version-merge-into-hand-edited.md`：就地覆盖不堆新文件、覆盖后 commit+push；章节重排与编号保留见 `references/iterative-restructure-and-renumbering.md`。
+
+> 用户说「先出个模板」时：给【】填空框架 + 填写指引 + 示例行，**不要**直接交成稿方案；口径类开放决策列成
+> 「需要你先拍的点」交回用户。提效 / 效能提升类提案的章节骨架与口径纪律见
+> `references/efficiency-improvement-proposal.md`。
 
 Write formal Chinese workplace documents for internal company use. Covers action plans, survey analysis, improvement initiatives, meeting summaries, and official notices in the context of Chinese SaaS/IT companies.
 
 ## When to Use
 
 - User asks for a "正式文档" / "官方材料" / "行动计划" / "方案"
+- User asks for 「培训/训战课后作业」，输入是两份 deck（预习材料 + 作业说明），要一份能直接交的 docx → 按 `references/training-assignment-writing.md`：先抽备注里的评分要求，术语照抄原词，再用用户真实团队数据写一条算得出来的账。
+- 用户对手工改过的已交付版本（"1.0 我改过了，把 2.0 融进去"）要求合并 → 另存新版本号、旧版全部保留，按 `docx` 技能的 `references/version-merge-into-hand-edited.md`：以用户文件为基底、文本锚点显式插入、双向内容序列 diff 验收；先比对确认新版本是否已包含手改，别把"改名"当合并。
 - User asks for 组织人事类材料：「人员画像」/「岗位画像」/「任职资格」/「面试评分表」/「岗位 JD」，尤其场景是「要换人重招、明天拿去和上级讨论」 → 按 `references/role-profile-and-hiring.md` 的流程做（换人根因 → 胜任项 → 权重 → 面试题 → 红旗 → 30/60/90 天验收）。
 - User asks for 「高绩效调薪申请理由」/「绩效调薪材料」/「申请理由重写」，尤其「已发给上级被退回、说字多没重点」→ 按 `references/high-performance-justification.md`：先写岗位基线，再写超额动作＋可验证结果＋部门价值，删尽形容词，附原文/改后比对表。
-- **没取证的数字不硬编（用户硬约定）**：写画像/方案前先把手里现有资料翻一遍建档；台账、财务、职级、薪酬带宽等无法取证的一律标 `【待对清】`，只写可引用的现成事实（人数、比例、指标责任人、待办状态），不按达标口径替用户下结论。
-- **每生成或修改一份文档都必须标递增版本号（用户硬约定）**：新建从 v1.0 起，每次修订 v1.1 / v1.2 累加，文件名末尾与文档头版本行同时标；修订不换名，但版本号必须递加，否则用户分不清哪份是哪一版。
+- **没取证的数字不硬编（用户硬约定）**：写画像/方案前先把手里现有资料翻一遍建档；台账、财务、职级、薪酬带宽等无法取证的一律标 `【待对清】`，只写可引用的现成事实（人数、比例、指标责任人、待办状态），不按达标口径替用户下结论。**交付前再把正文与表格里的每个数字逐条 grep 回源**（会议纪要/台账/原课件），无出处的一律删掉或降级为「估算」——用户会拿这些数字去对上级，编一个就全篇失信。
+- **每生成或修改一份文档都必须标递增版本号（用户硬约定）**：新建从 v1.0 起，每次修订 v1.1 / v1.2 累加，文件名末尾与文档头版本行同时标；修订不换名，但版本号必须递加，否则用户分不清哪份是哪一版。**例外：用户说「不要新建 1.4，就覆盖在 1.3 上」时照办**——同版号就地覆盖，回复里逐条说明改了哪几处，不要拿「版本号要递加」去顶他的决定。
 - **素材读取纪律（省几轮返工）**：写长文档前先锁定「具名文件清单」，再**一次只读 1-2 个文件、单次限 6500 字符左右，或只打印含关键词的行**；一次把多份资料全 dump 出来，输出会被上下文压缩裁成一行，等于没读到（同一批量重试也一样）。宁多几轮，不一次全读。
 - User asks 结合知识库整理 2-3 条「XX 痛点」/「案例素材」（内部训战营、课件、向上汇报）→ 按 `references/management-case-material.md`：每条＝现象（一手原话+项目事实）→ 管理根因（缺哪条机制）→ 抓手（3 条可落地动作），主推 2-3 条＋备选 2 条＋一句发送建议。抽象框架词 grep 0 命中不等于没素材，要逐篇读纪要 AI 纪要段做语义归纳。
 - **数字表要能自己对上加总**：可加项表在合计行下补一行「逐行相加核对」；同一批收益的两种口径（工时口径 / 环节口径）必须写明「互为印证、不可相加」；用户问「加起来是多少」时按「可见行之和 → 整表合计 → 缺哪几行/是否旧版本」三段答。详见 `references/measurement-additivity-and-reconciliation.md`
@@ -378,6 +390,15 @@ Example from 2025 data (125 projects, 3185万 total):
 See [references/pm-demand-project-tier-model.md](references/pm-demand-project-tier-model.md) for full methodology, Python analysis code, and calibration formulas.
 
 ## General Generation Patterns
+
+### Structure Minimalism (结构不要过度拆分)
+
+用户对「同类数据按角色/维度拆成多张表、多个章」反复否决（同一指令复述三次以上），属硬约束。定稿规则：
+
+- **同类数据一律一张表**：多角色同一指标（PM/AE/DE 的时间耗费）、多部门同一口径，行 = 角色 × 环节，列 = 指标。不按角色分小节，不提「标签页」（用户原话：不需要单独分标签页）。
+- **一个论点不从主线里拆成独立章**：主题是 A，而 B 只是 A 之外的次要优势时，B 写成主线的 `4.6 xxx（附加优势）` 小节，导语写明「不计入测算、不单独成章」。用户原话：「本次主要是提效，降门槛是在提效之外的另一个较大的优势」。
+- **「要能持续跟踪」= 待办清单章，不是分析章**：列 = 事项 / 责任人 / 承诺时间 / 状态（未启动·进行中·已完成）/ 验证方式，状态三档且「已完成」必须有实测证据；另附跟踪机制表（节奏、主持与确认人、输出、升级、归档）。双线（如研发线 + 部门分工与能力培养线）各一张表，编号前缀分开（RD- / ORG- / CAP-）。
+- 判断标准：一张表能说清的不拆两张，一句话能说清的不拆一节。
 
 ### Incremental Generation (分批生成)
 
@@ -789,6 +810,20 @@ For documents that profile successful project deliveries as reusable case studie
 See the full template, narrative structure, and trust-rebuilding strategies at [references/project-case-summary-writing.md](references/project-case-summary-writing.md).
 
 ## Templates
+
+### 方案定稿后的分发约定：Obsidian 副本
+
+交付到 `98 hermes/` 的方案，同时往 Obsidian vault 放一份副本，方便手机/iPad 上看：
+
+- 位置：`~/Documents/work/jiayang/obsidian-vault/smardaten/software factory/<主题>/`（按主题建子文件夹，不与其他笔记平铺）。
+- 副本必须加 frontmatter：title / type / department / author / synced / version / status / tags / source（source 写 98 hermes 的原始路径）。
+- 同目录建 `README.md` 索引：一份表格列文件、版本、状态 + 方案章节一览 + 当前待办 + 版本约定，用 `[[文件名]]` 双链。
+- 改完手动 `git add` + `commit` + `push`（remote `git@github.com:jesse0830/obsidian.git`，SSH 直连可用）；日常由 obsidian-git 插件每 5 分钟自动 commit+push+pullBeforePush。
+- 默认 98 hermes 为正本、副本只同步；**但用户会直接在 Obsidian 上改内容**，并提出「等我改完你直接在 obsidian 里的那份文件基础上帮我调整」。此时：先 `git pull`（iPad/手机改过要拉），以 vault 版为正本继续优化，改完再回写 98 hermes 源文件保持两边一致；接手时严禁用旧版覆盖他改过的文字。
+- **用户说「我在 Obsidian 里改了，你看下」→ 先 diff，不要只读现状**：`git pull --rebase` 后跑 `git status --short`、`git diff --stat <上次交付的 commit>`、`git diff <上次交付的 commit> -- "<文件>"`。obsidian-git 每五分钟自动提交，用户的改动可能已在 HEAD、也可能还在工作区，所以 diff 基准取「我上次交付的 commit」而不是 HEAD；只读当前版本看不出他删了什么。
+- **只补机械性破坏，不替用户恢复内容判断**：表算不出来的计算公式、评审必问的目标值、指向已删章节的交叉引用 —— 压成一行补回并在回复里点名为什么非补不可；解释性段落、示例、填写指引被删就尊重删除。
+- **改动后必跑五条机械清查**：章节号是否连续（并章常留断号，如 2.1→2.2→2.4）／交叉引用是否指向已删章节（grep 被删章节名与「见 X.X」）／决策表与目标表是否留空单元格／某列是否因基线行被删而失去对照（列还在、基线没了）／第 1 章的维度表是否仍覆盖正文每一节。章号整体重排的脚本约束见 `docx-editing` 技能的 `references/iterative-restructure-and-renumbering.md`。
+- **复核回复三段式**：① 你改了什么（按文件/按类别归并，给行数变化）② 我补回的 N 处（每处一句为什么非补不可）③ 要你定的 M 件（编号提问，不擅自决定），末尾给 commit 与回写结果。
 
 ### Email/Shareable Link Delivery
 

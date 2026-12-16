@@ -53,9 +53,26 @@ Back up first: `cp ~/.codex/config.toml ~/.codex/config.toml.bak-$(date +%Y%m%d)
     (single source of truth = `~/.hermes/.env`; never paste the literal key twice)
   - GUI apps (Codex/ChatGPT desktop): a `~/Library/LaunchAgents/*.plist` with `RunAtLoad`
     that runs `launchctl setenv DEEPSEEK_API_KEY "$K"`. Finder-launched apps do NOT read `~/.zshrc`.
-    After editing the plist: `launchctl unload <p>; launchctl load <p>`, verify with
-    `launchctl getenv DEEPSEEK_API_KEY | wc -c`, then **restart the app** — a running app
-    never picks up a later `launchctl setenv`.
+    After editing the plist: `launchctl unload <p>; launchctl load <p>`, verify **presence only** with
+    `[ -n "$(launchctl getenv DEEPSEEK_API_KEY)" ] && echo present || echo absent`, then **restart the
+    app** — a running app never picks up a later `launchctl setenv`. (Never `| wc -c` a secret to
+    "verify" it: that prints its length, which is a leak like any other part of the value.)
+- **The GUI injector is not always a plist.** It may be a plain script the user runs (e.g.
+  `~/.codex/set-deepseek-env.sh`, which greps `~/.hermes/.env` and calls `launchctl setenv`). Check
+  for both — plist *and* script — before telling the user the GUI path is unwired.
+- **"Am I using the same key as Hermes?" is answerable without printing anything.** `env_key` only
+  names a variable; the value comes from whichever injection point set it. Enumerate, in order: the
+  process env (presence only), `launchctl getenv <NAME>` for GUI launches, then literal
+  `export NAME=` lines in `~/.zshrc` / `~/.zprofile` / `~/.codex/set-deepseek-env.sh`. Compare each
+  against `~/.hermes/.env` by an **in-memory sha256** and report `same=True/False` — never both
+  values, a length, a masked form, or the hash itself. `hermes-agent`'s
+  `scripts/secret_audit.py --same DEEPSEEK_API_KEY` does exactly this.
+- **A key in `~/.codex/auth.json` is probably not the DeepSeek one.** It is the ChatGPT/OpenAI
+  login. Do not answer "you have two different keys" from the file's presence alone; compare or say
+  they are unrelated by purpose.
+- **Rotation**: the CLI reads `~/.hermes/.env` at call time, so editing it fixes the terminal
+  immediately — but the launchctl copy is a snapshot. Re-run the injector (or restart the app) after
+  rotating, or the GUI keeps presenting the revoked key.
 - **Untrusted dir**: scratch dirs need `--skip-git-repo-check` (or a `[projects."<path>"]`
   `trust_level` entry), else it exits with "Not inside a trusted directory".
 

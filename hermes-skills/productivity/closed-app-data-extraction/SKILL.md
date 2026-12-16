@@ -52,6 +52,10 @@ loopback core* is the second local route (step 7) — still no cloud, still no c
    have already built an exporter for this app. Upgrade that script in place rather than starting a second
    pipeline — version it (`VERSION = "1.x"`) and bump the version so the state file forces a re-export when
    the content rules change.
+   **A note the user names but the vault lacks is usually still in the app**, with the incremental sync
+   having skipped it (a scheduled run happened while the app was closed). Confirm it exists before
+   concluding anything: `grep -c "<name>" <data-root>/db.json`, then run the exporter once on demand and
+   read the produced file back — do not tell the user the recording is missing until that grep has run.
 6. **Write ONE exporter script**, idempotent and incremental, saved somewhere durable (vault `_工具/`, or
    the work docs folder) — not in scratch. State file (`.sync-state.json`) keyed by item id + updated-at +
    attachment signature so a rerun skips unchanged items in seconds.

@@ -120,7 +120,7 @@ Use `python-docx` to create a DOCX with tables, headers, formatting matching the
 
 **Layout verification**: After generating the DOCX, ALWAYS ask the user to verify the layout. If they say it doesn't match, use the coordinate-based layout detection technique in `references/sharp-scanner-pdf-to-word.md` → Coordinate-based Layout Detection to extract exact pixel positions from the source image, enabling precise column widths and cell merges in python-docx.
 
-> ⚠️ **Pitfall**: DeepSeek model does NOT support vision/image_url — `vision_analyze` fails with "unknown variant `image_url`, expected `text`". Use macOS Vision OCR as the fallback.
+> ⚠️ **Vision is per model/backend, and it comes back.** Some providers reject `image_url` outright (`unknown variant image_url, expected text`); others accept the image and return no transcription for a call. Probe with ONE image-read call and judge it by the returned text: a transcription means the path works, an empty body means fall back to the macOS Vision OCR / tesseract path below. Re-probe in later sessions instead of recording an outage as permanent — the same backend accepted images again after weeks of empty responses.
 
 ### Chinese screenshots (PNG) — tesseract path
 
@@ -258,3 +258,4 @@ No extra dependencies needed — pymupdf covers split, merge, search, and text e
 - For Word docs: `pip install python-docx` (better than OCR — parses actual structure)
 - For PowerPoint (.pptx): see the `powerpoint` skill (uses python-pptx)
 - For **old .ppt (PowerPoint 97-2003 binary format)**: see `references/legacy-ppt-extraction.md` — these are OLE2 compound documents, not Open XML, and cannot be parsed by python-pptx
+- For reading a *few* questions/lines out of a scanned page (crop bands, page-size handling, verifying equations against an answer key, one-shot `write_file` assembly, slicing a finished document to append to it): see `references/rendered-page-reading.md`

@@ -80,6 +80,30 @@ Where the bodies live inside `getDetail`'s response:
   `res/` folder is empty); may be an empty shell like `<h1></h1>`.
 - Raw payloads stay in `<noteId>/res/`: 纪要 = plaintext **HTML**, 逐字稿 = plaintext **JSON**.
 
+When the AI 纪要 tab is ungenerated (`aiMapData` tabId=3 `content` is a bare ~50-char
+`.txt` filename, `getNoteQuickLookById` answers 「没有获取到本地章节速览」,
+`content.ext.noteCorrectionFinished=false`), the API still yields real meeting content:
+
+- `data.note.content.record.pageList[].content` — a JSON **array string** of the handwritten
+  whiteboard lines, page by page (this is usually the meeting's decision skeleton). Paragraph
+  coordinates in `paragraphList` are geometry only, no text.
+- `data.prop.summary` — the first ~180 chars of the diarized transcript (`「说话人」…`), enough to
+  confirm who convened the meeting and the stated background.
+- `noteInfo.duration` (ms), `address`, `createTime` give session metadata.
+
+If `res/` is unreadable with `Operation not permitted`, that is macOS TCC, not encryption: the
+terminal lacks Full Disk Access for `~/Library/Containers/com.iflytek.Doxent`. Do not conclude the
+data is missing — take the API route above, and tell the user Full Disk Access would unlock the
+full transcript.
+
+## Which note is "the latest"
+
+`<vault>/读写笔记/_索引.md` is exporter-generated, so it only knows what was already exported — never use it
+to answer "最新纪要". Confirm recency with `ls -lt` on `会议纪要/` **plus** the `YYYY-MM-DD HH_MM_SS [hash].md`
+filename date, and say plainly that the app's own store (core `/list/list`, `db.json`) may hold a newer note
+the cron has not picked up yet (App closed → gatekeeper skips, see Auto-sync). If the two disagree, the app
+side wins and the vault is stale.
+
 ## Exporter
 
 `<vault>/读写笔记/_工具/doxent_export.py` — reads `data/<userId>/` read-only, writes:

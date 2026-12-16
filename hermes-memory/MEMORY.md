@@ -6,11 +6,11 @@ weixin限流ret=-2=服务端限流；gateway重启必须用venv/bin/python。
 §
 OA自发起流程：首页工作台→流程→我发起的，勿去事件流工作台。
 §
-OA报销：流程见 skill smardaten-oa。查完写结果文件（98 hermes/OA待报销金额汇总_*.md 带版本号）+更新 skill 快照。最新 2026-10-22 = 49729.64/27 笔，全部「出纳付款」（8 天零付款，10-14 那 6 笔已批完）；出差 501.91 停滞 331 天。登录走门户根 https://oa.smardaten.com/ 用户名+密码（勿用短信码）。
+OA报销：流程见 skill smardaten-oa。查完写结果文件（98 hermes/OA待报销金额汇总_*.md 带版本号）+更新 skill 快照。最新 2026-12-14 = 66283.64/39 笔：支付确认 27/49729.64（26 笔自 10-23 起 52 天零付款，含个人 23874.94 单笔最大 76 天）、出纳付款 6/7764.43（11-20 起 24 天）、直接主管 4/7037.77（12-14 新提）、经办会计 2/1751.80；12-04 基线 59245.87/35，两池十天零变动→卡付款执行；出差 501.91 创建至今 407 天。招待模块列表重复渲染漏行，一律以「我发起的」为准（100 条/页×3 页，抓取条数须与分页总数核对）。登录走门户根 https://oa.smardaten.com/ 用户名+密码（勿用短信码）。
 §
 PPT：默认给markdown素材不生成.pptx，除非明说'生成pptx文件'。
 §
-Holographic记忆同步：真源=jiayang仓hermes-memory/（Mac端~/.hermes/memories软链，Windows用junction）；改动后手动commit+push。memory_store.db被gitignore，用 scripts/export_holographic_facts.py 导出脱敏版（周一9:00 cron，job b5788e09ce1d）；细节见 skill hermes-memory-management。
+Holographic记忆同步：真源=jiayang仓hermes-memory/（Mac端~/.hermes/memories软链，Windows用junction）；改动后手动commit+push。memory_store.db被gitignore，用 scripts/export_holographic_facts.py 导出脱敏版（周一9:00 cron，job b5788e09ce1d）；细节见 skill hermes-memory-management。Codex CLI 只读共享：~/.codex/AGENTS.md 指向这三份文件（2026-12-15 建，已验证生效）；Codex 自己的 memories_1.sqlite 仍是空的。
 §
 H2目标7200万(月均1200万)，工厂需支撑5200万。HC规划（超总已批，2027-03前补完）：缺口101=PM14/AE53/DE(含数据开发)21/IE13。DE/IE重仓无锡、PM按地域、储备南京+无锡。PM人效10.2万→提效3倍30.6万/月；配比1:1.81:0.92:0.22。
 §
@@ -52,6 +52,8 @@ Windows Obsidian+git：Obsidian=C:\software\obsidian\Obsidian.exe；vault=克隆
 §
 三生态接线（2026-10-05）：内容=obsidian仓（vault兼LLM Wiki.app工作区，app须开着）；hermes经MCP stdio调其12工具（config: mcp_servers.llm-wiki）；jiayang仓=交付+hermes生态（memories/skills均软链）。详 wiki/concepts/wiki-obsidian-hermes-生态.md v1.3。
 §
-MBA备考：练习类进 MBA/练习/，一份卷子=一个文件（题面+末页解析，永不拆试卷版/解析版；合卷01=A卷30题+B卷24题）；入口 练习总览_v1.3、hub MBA备考总入口_v2.1；数学日更30题 + 英语日更30题（真题优先、避开近五年）规则见 skill study-material-production
+MBA备考：练习类进 MBA/练习/，一份卷子=一个文件（题面+末页解析，永不拆试卷版/解析版；合卷01=A卷30题+B卷24题）；入口=练习总览、hub=MBA备考总入口（版本号逐版递增，以文件名最大者为准；当前 hub v3.0 含 MBA答题时间训练方案_v1.0：管综123+英语58=181 目标，数学45=15/25题允许弃10题）；数学日更30题 + 英语日更30题（真题优先、避开近五年）规则见 skill study-material-production
 §
 读写笔记=讯飞Doxent：纪要自动入 vault/读写笔记（Hermes定时30m，App未运行跳过；导出器v1.5+门卫doxent_sync.py，见skill closed-app-data-extraction）。
+§
+smardaten底座库表清单(522张)说明体例：D列=「归属模块-中文表名：一句话用途」；前缀族 T_SDATA_=产品元数据343/TS_=技术层110/SYS_=系统层29/ACT_=Activiti28/QRTZ_=Quartz11；成品 98 hermes/04技术与工具/数据大屏数据表关联功能整理_D列补充_v1.0.xlsx
