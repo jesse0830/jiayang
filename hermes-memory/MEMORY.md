@@ -6,7 +6,7 @@ weixin限流ret=-2=服务端限流；gateway重启必须用venv/bin/python。
 §
 OA自发起流程：首页工作台→流程→我发起的，勿去事件流工作台。
 §
-OA报销：流程见 skill smardaten-oa。查完写结果文件（98 hermes/OA待报销金额汇总_*.md 带版本号）+更新 skill 快照。最新 2026-12-14 = 66283.64/39 笔：支付确认 27/49729.64（26 笔自 10-23 起 52 天零付款，含个人 23874.94 单笔最大 76 天）、出纳付款 6/7764.43（11-20 起 24 天）、直接主管 4/7037.77（12-14 新提）、经办会计 2/1751.80；12-04 基线 59245.87/35，两池十天零变动→卡付款执行；出差 501.91 创建至今 407 天。招待模块列表重复渲染漏行，一律以「我发起的」为准（100 条/页×3 页，抓取条数须与分页总数核对）。登录走门户根 https://oa.smardaten.com/ 用户名+密码（勿用短信码）。
+OA报销：流程见 skill smardaten-oa。查完写结果文件（98 hermes/OA待报销金额汇总_*.md 带版本号）+更新 skill 快照。最新 2026-12-22 = 66562.34/40 笔：支付确认 27/49729.64（25 笔自 10-23 起 60 天、1 笔 10-08 起 75 天）、出纳付款 6/7764.43（11-20 起 32 天）、经办会计 7/9068.27；较 12-14 只 +278.70/1 笔，两池八天零变动→仍卡付款执行。招待模块列表重复渲染漏行，一律以「我发起的」为准（100 条/页×3 页，抓取条数须与分页总数核对）。登录走门户根 https://oa.smardaten.com/ 用户名+密码（勿用短信码）。
 §
 PPT：默认给markdown素材不生成.pptx，除非明说'生成pptx文件'。
 §
@@ -52,7 +52,7 @@ Windows Obsidian+git：Obsidian=C:\software\obsidian\Obsidian.exe；vault=克隆
 §
 三生态接线（2026-10-05）：内容=obsidian仓（vault兼LLM Wiki.app工作区，app须开着）；hermes经MCP stdio调其12工具（config: mcp_servers.llm-wiki）；jiayang仓=交付+hermes生态（memories/skills均软链）。详 wiki/concepts/wiki-obsidian-hermes-生态.md v1.3。
 §
-MBA备考：练习类进 MBA/练习/，一份卷子=一个文件（题面+末页解析，永不拆试卷版/解析版；合卷01=A卷30题+B卷24题）；入口=练习总览、hub=MBA备考总入口（版本号逐版递增，以文件名最大者为准；当前 hub v3.0 含 MBA答题时间训练方案_v1.0：管综123+英语58=181 目标，数学45=15/25题允许弃10题）；数学日更30题 + 英语日更30题（真题优先、避开近五年）规则见 skill study-material-production
+MBA备考：练习类进 MBA/练习/，一份卷子=一个文件（题面+末页解析，永不拆试卷版/解析版；合卷01=A卷30题+B卷24题）；入口=练习总览、hub=MBA备考总入口（版本号逐版递增，以文件名最大者为准；当前 hub v3.0 含 MBA答题时间训练方案_v1.0：管综123+英语58=181 目标，数学45=15/25题允许弃10题）；数学日更30题 + 英语日更30题（真题优先、避开近五年）规则见 skill study-material-production。MBA考完改考BEC高级(坚持高级不劝降级)：vault JesseYoung/BEC higher/（计划v1.0+打卡错题本，21周至2027-05-15，3/1自测+3/11报名关口）
 §
 读写笔记=讯飞Doxent：纪要自动入 vault/读写笔记（Hermes定时30m，App未运行跳过；导出器v1.5+门卫doxent_sync.py，见skill closed-app-data-extraction）。
 §
