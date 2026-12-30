@@ -1,3 +1,8 @@
+> **2026-12-21 更新**：2027 年目标改为 **BEC 高级（C1 Business Higher）**（MBA 已考完，不再并行）。
+> 现行计划（21 周、逐周任务、每日模板）以 vault 内为准：
+> `~/Documents/work/jiayang/obsidian-vault/JesseYoung/BEC higher/BEC高级备考计划_20261221_v1.0_hermes.md`
+> 本文件保留为早期通用底稿：每日 45 分钟三环节、BBC 听力四步法、纠错风格仍然有效。
+
 # 杨嘉阳的英语学习计划（持续版）
 
 ## 基本信息
