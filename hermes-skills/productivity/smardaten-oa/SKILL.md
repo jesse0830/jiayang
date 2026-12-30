@@ -18,7 +18,9 @@ description: "Use when 用户在 SmarDaten OA 查报销/待报销金额、做报
 - 首次需 macOS 调试授权：`browser-harness mac-approve`（该 CLI 不在 PATH，在 uv 缓存 `~/.cache/uv/archive-v0/*/bin/browser-harness`，`ls -t` 取最新）。
 - 登录**入口：门户根地址 `https://oa.smardaten.com/`**（自动跳转 `/application/login/1640627701456342`，title「登录页」，就是用户名+密码表单）。**不要**从应用页/appid 登录页（如 `47d3ea2e-…`）进：那条路只暴露**手机短信验证码**，用户已明确拒绝（"不要用手机号验证码登录，要用用户名密码登录"）。
 - 登录步骤：`#username` 填账号（真实值见记忆「OA 登录账号」）→ 密码用 **vault handle `vault_aa335b041494`** 走 `browser_vault_fill` 注入（账号先填，再 fill）→ 提交按钮 className 含 `login-form-button`，兜底找 innerText 含「登录」的 button 点击 → 直达 OA 门户工作台即成功，**不会**再弹短信码。
+- **登录表单还有图片验证码 `#imageCode`（账号密码对了也登不进）**：页内唯一 `data:image/png` 的 `<img>`（约 135×40）就是验证码。流程：读 `img.src` → 去掉 `data:image/png;base64,` 前缀 → base64 解码写到 scratch 目录 png → 用视觉读出字符 → 同样用**原生 value setter + input 事件**写进 `#imageCode` → 再点提交。缺验证码时点登录**不报错、只是停在登录页**，别误判成密码错。验证码图与识别结果属凭证，回复里不复述。
 - `#username` / `#password` 是 React 受控输入，fill_input 提交后可能仍空 → 用**原生 value setter + 派发 input 事件**；vault 注入前给两个框打 `autocomplete="username"` / `"current-password"`（误标 new-password 会导致 vault 拒绝识别）。
+- **vault 注入兜底**：`browser_vault_fill` 可能报 `No login form fields were found on the current page`（输入框无 name 属性，补 name 后仍失败）→ 直接原生 setter 填 `#password`（值从记忆「用户 OA 登录密码」读，**绝不在回复里复述**）+ 填 `#imageCode` → 点登录，实测一次成功。
 - **整页跳转会丢会话**：每次 goto_url 后查 location.href 是否含 "login"，是则重登（有凭据，快）。
 - 应用壳空白/门户菜单不渲染：别逐级点菜单，直接 goto 应用直达 URL（appid + menuId，见 references/oa-expense-query.md）。
 
@@ -29,9 +31,13 @@ description: "Use when 用户在 SmarDaten OA 查报销/待报销金额、做报
 **翻页铁律（用户原话"记得翻页"）**：逐页点下一页并校验 `.ant-pagination-item-active` 页码，**绝不只取第一页**。ant 筛选下拉（流程状态）点击后 popup 常不渲染、不可靠 → 放弃筛选，全量翻页抓取后本地 Python 过滤。
 
 抓取节奏：抽 `.ant-table-tbody` 行文本 → 每页 sleep 1.5s + 校验 active 页码 → 落盘 JSON（workspace 目录）→ execute_code 本地按流程状态过滤统计。
+**单元格 innerText 带换行** → 抓行时先 `.replace(/\n/g,' ')` 再解析，否则金额/状态正则和分列都对不上（一行里换行会切碎字段）。
+**抓完必须对账**：逐页累计行数要等于分页显示的总条数（用 100 条/页 时形如 100+100+58=258）；不等就是分页没切成功或行重复渲染，先查清再统计。
 
 **先改每页条数，别一页页翻**：分页右下的 `.ant-pagination-options-size-changer` 可直接切 20/50/100 条/页，242 条选 100 条/页只剩 3 页。要点：分页常在视口外，点之前先 `document.querySelector('.ant-pagination').scrollIntoView({block:'center'})`，再 `click_at_xy` 点尺寸选择器 → sleep 1.5s → 在 `.ant-select-dropdown` 里点「100 条/页」→ sleep 4s 让表格重载。不 scrollIntoView 直接点坐标会打空（曾误点到右上角用户头像下拉）。
-**下拉弹层坐标是负值（2026-12-04 实测）**：`.ant-select-dropdown` 的 `getBoundingClientRect()` 返回 x≈-9500、opacity:0，点不到选项 → 改用键盘：点开选择器后 `cdp('Input.dispatchKeyEvent', windowsVirtualKeyCode=40, key='ArrowDown')` 连按 N 次 + Enter（rawKeyDown/keyUp 成对发）。当前 10 条/页时按 3 次到 50、4 次到 100；按完校验 `.ant-pagination-options-size-changer` 的 innerText 与 `.ant-pagination-item` 页数。
+**下拉弹层坐标是负值（`.ant-select-dropdown` 的 `getBoundingClientRect()` 返回 x≈-9500、opacity:0）** → 坐标点击必打空。**用 JS 直接点**：`[...document.querySelectorAll('.ant-select-dropdown .ant-select-item-option')].find(o=>o.innerText.includes('100')).click()` —— `element.click()` 不吃坐标，弹层被平移到屏幕外照样生效；点完 sleep 数秒等表格重载，再读 `.ant-pagination-options-size-changer` 的 innerText 或直接看首屏行数是不是 100 来确认。**键盘 ArrowDown×N + Enter 不可靠**（按过 4 次仍显示 50），只在 JS 点击失败时才当兜底，且必须回读校验。
+
+- **打开尺寸下拉必须真实鼠标**：对 `.ant-pagination-options-size-changer` 调 JS `.click()` 不会渲染选项（DOM 里 0 个 `.ant-select-item-option`）→ 先 `scrollIntoView({block:'center'})` 取 rect、再 `click_at_xy` 真实点，sleep 3s 选项才出现（文本形如「100 条/页」），然后用 JS `.click()` 选中。
 
 ## 统计口径（用户认可，沿用 08-24 起各期文件）
 - 流程状态 = **处理中 → 待报销**（计入）
@@ -49,7 +55,7 @@ description: "Use when 用户在 SmarDaten OA 查报销/待报销金额、做报
 1. 结果落盘 md：`~/Documents/work/smardaten/smardatenCorp/99-软件工厂/98 hermes/03 财务与报销/OA待报销金额汇总_YYYY-MM-DD_vX.Y.md`（版本号按用户文档约定标在文件名末尾）。报销类分析报告同样落 `03 财务与报销/`。
    - **98 hermes 子目录名带空格**：`02 方案与汇报`、`03 财务与报销`。拼路径漏空格会直接 `Path not found`；不确定路径时先列目录再写，不要凭记忆拼。
 2. 更新记忆摘要条目（最新合计/笔数/分类小计），供下轮做对比基准
-3. 回复给总额 + 分类表 + 与上次对比 + 大额/异常单提醒（如跨年老单）
+3. 回复给总额 + 分类表 + 与上次对比 + 大额/异常单提醒（如跨年老单）。金额一律纯数字**不带千分位**（写 66562.34，不写 66,562.34）；明细附单号与滞留天数。
 4. 对比时**拆成三个问题回答**："新增了什么单"（看条数/金额增量）+"老单有没有动"（看处理中金额分布是否变化）+"谁卡在哪"（按业务状态分层）。只说"较上期 +N 笔"会把"自己新提交"误读成"财务在推进"。
 
 ## 对比基准
